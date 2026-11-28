@@ -52,8 +52,12 @@ public abstract class OnosStub {
         stubJson("/onos/v1/intents", "intents.json");
     }
 
+    protected static String onos(String path) {
+        return path.replace(":", "%3A");
+    }
+
     protected static void stubJson(String url, String fixture) {
-        ONOS.stubFor(get(urlEqualTo(url)).willReturn(aResponse()
+        ONOS.stubFor(get(urlEqualTo(onos(url))).willReturn(aResponse()
                 .withHeader("Content-Type", "application/json")
                 .withBody(fixture(fixture))));
     }

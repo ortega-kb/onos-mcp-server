@@ -37,6 +37,7 @@ class McpEndToEndTest extends OnosStub {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void exposesEveryToolWithBehaviourHints() {
         var tools = client.listTools().tools();
 
@@ -48,8 +49,9 @@ class McpEndToEndTest extends OnosStub {
         assertThat(tool(tools, "list-flows").annotations().readOnlyHint()).isTrue();
         assertThat(tool(tools, "list-flows").annotations().destructiveHint()).isFalse();
         assertThat(tool(tools, "delete-flow").annotations().destructiveHint()).isTrue();
-        assertThat(tool(tools, "list-flows").inputSchema().required()).isNullOrEmpty();
-        assertThat(tool(tools, "add-flow").inputSchema().required()).containsExactlyInAnyOrder("deviceId", "match", "actions");
+        assertThat((List<Object>) tool(tools, "list-flows").inputSchema().get("required")).isNullOrEmpty();
+        assertThat((List<Object>) tool(tools, "add-flow").inputSchema().get("required"))
+                .containsExactlyInAnyOrder("deviceId", "match", "actions");
     }
 
     @Test

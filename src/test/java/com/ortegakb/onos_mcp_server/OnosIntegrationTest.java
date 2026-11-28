@@ -51,7 +51,7 @@ class OnosIntegrationTest extends OnosStub {
         assertThat(page.total()).isEqualTo(2);
         assertThat(page.items().getFirst().name()).isEqualTo("s1");
         assertThat(page.items().getFirst().managementAddress()).isEqualTo("172.17.0.1");
-        ONOS.verify(getRequestedFor(urlEqualTo("/onos/v1/devices"))
+        ONOS.verify(getRequestedFor(urlEqualTo(onos("/onos/v1/devices")))
                 .withHeader("Authorization", equalTo("Basic b25vczpyb2Nrcw==")));
     }
 
@@ -69,7 +69,7 @@ class OnosIntegrationTest extends OnosStub {
         String body = "{\"code\":404,\"message\":\"Device is not found\"}";
         for (String url : List.of("/onos/v1/devices/of:0000000000000009", "/onos/v1/devices/of:0000000000000009/ports",
                 "/onos/v1/flows/of:0000000000000009")) {
-            ONOS.stubFor(get(urlEqualTo(url)).willReturn(aResponse().withStatus(404).withBody(body)));
+            ONOS.stubFor(get(urlEqualTo(onos(url))).willReturn(aResponse().withStatus(404).withBody(body)));
         }
 
         assertThatThrownBy(() -> deviceTools.getDevice("of:0000000000000009"))
@@ -80,7 +80,7 @@ class OnosIntegrationTest extends OnosStub {
 
     @Test
     void badCredentialsAreReportedAsSuch() {
-        ONOS.stubFor(get(urlEqualTo("/onos/v1/hosts")).willReturn(aResponse().withStatus(401)));
+        ONOS.stubFor(get(urlEqualTo(onos("/onos/v1/hosts"))).willReturn(aResponse().withStatus(401)));
 
         assertThatThrownBy(() -> hostTools.listHosts(null, null, null, null, null))
                 .isInstanceOf(OnosException.Unauthorized.class)
@@ -89,27 +89,27 @@ class OnosIntegrationTest extends OnosStub {
 
     @Test
     void unreachableOnosIsRetriedForGetsThenReported() {
-        ONOS.stubFor(get(urlEqualTo("/onos/v1/hosts")).willReturn(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER)));
+        ONOS.stubFor(get(urlEqualTo(onos("/onos/v1/hosts"))).willReturn(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER)));
 
         assertThatThrownBy(() -> hostTools.listHosts(null, null, null, null, null))
                 .isInstanceOf(OnosException.Unavailable.class)
                 .hasMessage("ONOS is unreachable (GET /onos/v1/hosts).");
-        ONOS.verify(3, getRequestedFor(urlEqualTo("/onos/v1/hosts")));
+        ONOS.verify(3, getRequestedFor(urlEqualTo(onos("/onos/v1/hosts"))));
     }
 
     @Test
     void writesAreNeverRetried() {
-        ONOS.stubFor(post(urlPathEqualTo("/onos/v1/flows/of:0000000000000001"))
+        ONOS.stubFor(post(urlPathEqualTo(onos("/onos/v1/flows/of:0000000000000001")))
                 .willReturn(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER)));
 
         assertThatThrownBy(() -> flowAdminTools.addFlow("of:0000000000000001", List.of("IN_PORT=1"), List.of("OUTPUT=2"),
                 null, null, null, null)).isInstanceOf(OnosException.Unavailable.class);
-        ONOS.verify(1, postRequestedFor(urlPathEqualTo("/onos/v1/flows/of:0000000000000001")));
+        ONOS.verify(1, postRequestedFor(urlPathEqualTo(onos("/onos/v1/flows/of:0000000000000001"))));
     }
 
     @Test
     void addFlowSendsOnosJsonAndReturnsTheNewFlowId() {
-        ONOS.stubFor(post(urlPathEqualTo("/onos/v1/flows/of:0000000000000001")).willReturn(aResponse()
+        ONOS.stubFor(post(urlPathEqualTo(onos("/onos/v1/flows/of:0000000000000001"))).willReturn(aResponse()
                 .withStatus(201)
                 .withHeader("Location", ONOS.baseUrl() + "/onos/v1/flows/of:0000000000000001/54043196552910465")));
 
@@ -118,7 +118,7 @@ class OnosIntegrationTest extends OnosStub {
 
         assertThat(created.flowId()).isEqualTo("54043196552910465");
         assertThat(created.selector()).isEqualTo("ETH_TYPE=0x0800, IPV4_DST=10.0.0.2/32");
-        ONOS.verify(postRequestedFor(urlEqualTo("/onos/v1/flows/of:0000000000000001?appId=org.onosproject.cli"))
+        ONOS.verify(postRequestedFor(urlEqualTo(onos("/onos/v1/flows/of:0000000000000001?appId=org.onosproject.cli")))
                 .withRequestBody(equalToJson("""
                         {"priority":40000,"timeout":0,"isPermanent":true,"deviceId":"of:0000000000000001",
                          "treatment":{"instructions":[{"type":"OUTPUT","port":2}]},
@@ -127,10 +127,10 @@ class OnosIntegrationTest extends OnosStub {
 
     @Test
     void deleteFlowCallsTheFlowEndpoint() {
-        ONOS.stubFor(delete(urlEqualTo("/onos/v1/flows/of:0000000000000001/123")).willReturn(aResponse().withStatus(204)));
+        ONOS.stubFor(delete(urlEqualTo(onos("/onos/v1/flows/of:0000000000000001/123"))).willReturn(aResponse().withStatus(204)));
 
         assertThat(flowAdminTools.deleteFlow("of:0000000000000001", "123").flowId()).isEqualTo("123");
-        ONOS.verify(deleteRequestedFor(urlEqualTo("/onos/v1/flows/of:0000000000000001/123")));
+        ONOS.verify(deleteRequestedFor(urlEqualTo(onos("/onos/v1/flows/of:0000000000000001/123"))));
     }
 
     @Test
@@ -144,23 +144,23 @@ class OnosIntegrationTest extends OnosStub {
         var firstPage = flowTools.listFlows("of:0000000000000001", "org.onosproject.fwd", null, 0, 1);
         assertThat(firstPage.total()).isEqualTo(1);
         assertThat(firstPage.items().getFirst().treatment()).isEqualTo("OUTPUT=2");
-        ONOS.verify(getRequestedFor(urlEqualTo("/onos/v1/flows/of:0000000000000001")));
+        ONOS.verify(getRequestedFor(urlEqualTo(onos("/onos/v1/flows/of:0000000000000001"))));
     }
 
     @Test
     void applicationListIsCachedAndEvictedAfterAChange() {
-        ONOS.stubFor(delete(urlEqualTo("/onos/v1/applications/org.onosproject.fwd/active")).willReturn(aResponse().withStatus(204)));
+        ONOS.stubFor(delete(urlEqualTo(onos("/onos/v1/applications/org.onosproject.fwd/active"))).willReturn(aResponse().withStatus(204)));
         stubJson("/onos/v1/applications/org.onosproject.fwd", "fwd-installed.json");
 
         assertThat(applicationTools.listApplications(ApplicationState.ACTIVE, null, null, null).total()).isEqualTo(2);
         applicationService.listAll();
-        ONOS.verify(1, getRequestedFor(urlEqualTo("/onos/v1/applications")));
+        ONOS.verify(1, getRequestedFor(urlEqualTo(onos("/onos/v1/applications"))));
 
         var after = applicationAdminTools.deactivateApplication("org.onosproject.fwd");
         assertThat(after.state()).isEqualTo("INSTALLED");
 
         applicationService.listAll();
-        ONOS.verify(2, getRequestedFor(urlEqualTo("/onos/v1/applications")));
+        ONOS.verify(2, getRequestedFor(urlEqualTo(onos("/onos/v1/applications"))));
     }
 
     @Test
@@ -187,7 +187,7 @@ class OnosIntegrationTest extends OnosStub {
     @Test
     void findPathsResolvesHostsToTheirEdgeDevice() {
         stubJson("/onos/v1/hosts/00:00:00:00:00:02/None", "host-1.json");
-        ONOS.stubFor(get(urlEqualTo("/onos/v1/hosts/00:00:00:00:00:02/None")).willReturn(aResponse()
+        ONOS.stubFor(get(urlEqualTo(onos("/onos/v1/hosts/00:00:00:00:00:02/None"))).willReturn(aResponse()
                 .withHeader("Content-Type", "application/json")
                 .withBody(fixture("host-1.json").replace("00:00:00:00:00:01", "00:00:00:00:00:02")
                         .replace("of:0000000000000001", "of:0000000000000002"))));

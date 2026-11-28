@@ -1,126 +1,191 @@
-# ONOS MCP Server 🚀
+# ONOS MCP Server
 
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.9-brightgreen)](https://spring.io/projects/spring-boot)
-[![Java 21](https://img.shields.io/badge/Java-21-blue)](https://www.oracle.com/java/technologies/downloads/#java21)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen)](https://spring.io/projects/spring-boot)
+[![Java 25](https://img.shields.io/badge/Java-25-blue)](https://openjdk.org/projects/jdk/25/)
 [![MCP](https://img.shields.io/badge/MCP-Model%20Context%20Protocol-orange)](https://modelcontextprotocol.io/)
 
-**ONOS MCP Server** is a powerful bridge between the **Model Context Protocol (MCP)** and the **Open Network Operating System (ONOS)**. It enables AI models to interact directly with your SDN (Software-Defined Networking) infrastructure, allowing for intelligent network management, monitoring, and automation.
+**ONOS MCP Server** is a bridge between the **Model Context Protocol (MCP)** and the **Open Network Operating System (ONOS)**. It lets AI models inspect and operate your SDN (Software-Defined Networking) infrastructure: inventory, topology, flow rules and applications.
 
 ---
 
 ## Features
 
-- **Application Management**: List, inspect, activate, and deactivate ONOS applications.
-- **Device Inventory**: Detailed views of switches, routers, and other network entities.
-- **Host Discovery**: Track end-nodes, their locations, and IP/MAC associations.
-- **Flow Control**: Full visibility and control over network flows (list, filter by device, and add new flows).
-- **Seamless Integration**: Built with Spring Boot and Spring AI MCP for robust, production-ready performance.
+- **Network overview**: one call (`network-summary`) returns devices, hosts, links, clusters, flow states and active applications.
+- **Compact, filterable responses**: list tools return small summaries with filters and paging (`total`, `hasMore`), so large networks fit in the model's context.
+- **Readable flow rules**: selectors and treatments are rendered as `TYPE=value` lists (`IN_PORT=1, IPV4_DST=10.0.0.2/32` -> `OUTPUT=2`), and `add-flow` accepts the same syntax.
+- **Topology**: links, shortest paths between devices or hosts, per-port statistics and intents.
+- **Safe operations**: MCP behaviour hints (read-only / destructive), a read-only mode, API key protection and Origin validation.
+- **MCP resources, prompts and completions**: topology/device snapshots, guided diagnostics, and auto-completion of device and host IDs.
+- **Resilient ONOS client**: pooled HTTP connections, timeouts, bounded retries for reads, short-lived caches and parallel calls on virtual threads.
 
 ---
 
 ## Prerequisites
 
-- **Java 25** or higher.
+- **Java 25** (a full JDK, with `javac`).
 - **Maven 3.9+** (or use the included `./mvnw`).
-- A running instance of **ONOS Controller** (v2.x or higher recommended).
+- A running **ONOS Controller** (v2.x or higher recommended) with its REST API reachable.
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
-The server connects to ONOS via its REST API. You can configure the connection details in `src/main/resources/application.yaml` or via environment variables.
+All settings can be overridden with environment variables.
 
-```yaml
-onos:
-    controller:
-        host: ${ONOS_CONTROLLER_HOST:http://localhost:8181}
-        username: ${ONOS_CONTROLLER_USERNAME:onos}
-        password: ${ONOS_CONTROLLER_PASSWORD:rocks}
-```
-
-### Environment Variables
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `ONOS_CONTROLLER_HOST` | URL of the ONOS controller | `http://localhost:8181` |
-| `ONOS_CONTROLLER_USERNAME` | ONOS user (requires REST access) | `onos` |
+| `ONOS_CONTROLLER_USERNAME` | ONOS user with REST access | `onos` |
 | `ONOS_CONTROLLER_PASSWORD` | ONOS password | `rocks` |
+| `ONOS_CONNECT_TIMEOUT_MS` | Connection timeout to ONOS | `2000` |
+| `ONOS_READ_TIMEOUT_MS` | Read timeout for ONOS responses | `10000` |
+| `SERVER_ADDRESS` | Interface the MCP server listens on | `127.0.0.1` |
+| `SERVER_PORT` | Port of the MCP server | `8080` |
+| `MCP_API_KEY` | When set, clients must send `Authorization: Bearer <key>` or `X-API-Key: <key>` | _(none)_ |
+| `MCP_ALLOWED_ORIGINS` | Comma-separated browser origins allowed to call `/mcp` (only loopback origins when empty) | _(none)_ |
+| `MCP_READ_ONLY` | `true` removes the tools that change the network | `false` |
+| `ONOS_HTTP_LOG_LEVEL` | `DEBUG` logs every request sent to ONOS | `INFO` |
+
+> [!IMPORTANT]
+> The server listens on `127.0.0.1` by default. If you expose it on another interface (`SERVER_ADDRESS=0.0.0.0`), set `MCP_API_KEY`: the endpoint can change flow rules and applications.
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Build the project
 ```bash
-./mvnw clean install
+./mvnw clean package
 ```
 
 ### 2. Run the server
 ```bash
+java -jar target/onos-mcp-server-0.0.1-SNAPSHOT.jar
+# or
 ./mvnw spring-boot:run
 ```
 
+The MCP endpoint (Streamable HTTP) is then available at `http://localhost:8080/mcp`.
+
 ---
 
-## 🔌 Connecting to MCP Clients
+## Connecting MCP Clients
 
-To use this server with an MCP client (such as **Claude Desktop** or **Antigravity**), add the following configuration to your `mcp_config.json` (or equivalent configuration file):
+The server uses the **Streamable HTTP** transport: start it first, then point your client at its URL.
 
+**Claude Code**
+```bash
+claude mcp add --transport http onos http://localhost:8080/mcp
+# with an API key
+claude mcp add --transport http onos http://localhost:8080/mcp --header "Authorization: Bearer <key>"
+```
+
+**JSON configuration** (Claude Code `.mcp.json`, Cursor, VS Code and other clients supporting HTTP servers)
 ```json
 {
   "mcpServers": {
-    "onos-mcp-server": {
-      "command": "java",
-      "args": [
-        "-jar",
-        "/path/to/onos-mcp-server.jar"
-      ],
-      "env": {
-        "ONOS_CONTROLLER_HOST": "http://localhost:8181",
-        "ONOS_CONTROLLER_USERNAME": "onos",
-        "ONOS_CONTROLLER_PASSWORD": "rocks"
-      }
+    "onos": {
+      "type": "http",
+      "url": "http://localhost:8080/mcp",
+      "headers": { "Authorization": "Bearer <key>" }
     }
   }
 }
 ```
 
-> [!NOTE]
-> Make sure to build the project first with `./mvnw clean install` to generate the JAR file in the `target/` directory.
+**Clients that only support STDIO** (e.g. Claude Desktop) can use the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge:
+```json
+{
+  "mcpServers": {
+    "onos": {
+      "command": "npx",
+      "args": ["mcp-remote", "http://localhost:8080/mcp"]
+    }
+  }
+}
+```
+
+**Debugging**: `npx @modelcontextprotocol/inspector`, then connect to `http://localhost:8080/mcp`.
 
 ---
 
-## 🛠️ Available MCP Tools
+## Available MCP Tools
 
-The server exposes several tools to the AI model:
+List tools return `{ total, offset, limit, hasMore, items }` and accept `offset` / `limit`.
 
-### Applications
-- `list-applications`: List all installed applications and their status.
-- `get-application`: Get details about a specific application.
-- `activate-application`: Activate a specific application by name.
-- `deactivate-application`: Deactivate a specific application.
+### Overview and topology
+- `network-summary`: devices (and unreachable ones), hosts, links by state, clusters, flows by state, active applications.
+- `list-links`: infrastructure links, optionally for one device.
+- `find-paths`: shortest paths between two devices or hosts (hosts are resolved to their edge device).
+- `get-port-statistics`: per-port counters; `onlyProblems=true` keeps ports with drops or errors.
+- `list-intents`: intents, filterable by application and state.
 
-### Devices
-- `list-devices`: Get a list of all devices (switches, routers).
-- `get-device`: Get detailed info on a specific device.
-
-### Hosts
-- `list-hosts`: List all discovered end-node hosts.
-- `get-host`: Get details on a specific host.
+### Devices and hosts
+- `list-devices`: compact device list, filterable by availability.
+- `get-device`: one device with all its ports and its flow count per state.
+- `list-hosts`: end hosts, filterable by device, IP or MAC.
+- `get-host`: one host by `MAC/VLAN` or bare MAC.
 
 ### Flows
-- `list-flows`: List all network flows.
-- `list-device-flows`: List flows for a specific device.
-- `add-flow`: Push a new flow rule to a device.
+- `list-flows`: flow rules, filterable by device, application and state.
+- `add-flow`*: install a flow, e.g. `match: ["IN_PORT=1", "IPV4_DST=10.0.0.2"]`, `actions: ["OUTPUT=2"]`. Prerequisites such as `ETH_TYPE=0x0800` are added automatically. Returns the new flow ID.
+- `delete-flow`*: remove a flow by device and flow ID.
+
+### Applications
+- `list-applications`: installed applications, filterable by state and name.
+- `get-application`: one application (its readme only on request).
+- `activate-application`*: activate an application and return its new state.
+- `deactivate-application`*: deactivate an application and return its new state.
+
+\* Not registered when `MCP_READ_ONLY=true`.
+
+### Resources
+- `onos://topology`: network summary plus every link.
+- `onos://devices`: compact list of all devices.
+- `onos://devices/{deviceId}`: one device with ports and flow counts (device IDs auto-complete).
+- `onos://applications/active`: active applications.
+
+### Prompts
+- `diagnose-host-connectivity` (`srcHost`, `dstHost`): guided investigation of why two hosts cannot communicate.
+- `audit-device-flows` (`deviceId`): review a device's flow table for conflicts, shadowed rules and failures.
 
 ---
 
-## 🏗️ Tech Stack
+## Project Structure
 
-- **Core**: Java 21, Spring Boot 3.5.9
-- **AI/MCP**: Spring AI Starter MCP Server
-- **REST Client**: Spring Cloud OpenFeign
-- **Utilities**: Lombok
+```
+com.ortegakb.onos_mcp_server
+├── config/        properties, cache, HTTP client and MCP access filter
+├── onos/          ONOS REST access: Feign clients, DTOs, error decoder, retrying client
+├── application/   application service and tools
+├── device/        device service and tools
+├── host/          host service and tools
+├── flow/          flow service, tools, rule parser and formatter
+├── topology/      summary, links, paths, statistics and intents
+├── mcp/           MCP resources, prompts and completions
+└── support/       shared helpers: paging, ID validation, errors, parallel calls
+```
 
 ---
 
-Created with ❤️ by [ortegakb](https://github.com/ortegakb)
+## Tests
+
+```bash
+./mvnw test
+```
+
+The tests run against a WireMock stub of the ONOS REST API, including an end-to-end test that uses a real MCP client over Streamable HTTP. No ONOS instance is needed.
+
+---
+
+## Tech Stack
+
+- **Core**: Java 25, Spring Boot 4.2
+- **AI/MCP**: Spring AI 2.0 MCP Server (Streamable HTTP, annotation-based tools, resources, prompts and completions)
+- **REST client**: Spring Cloud OpenFeign with Apache HttpClient 5
+- **Caching**: Caffeine
+- **Testing**: JUnit 5, AssertJ, WireMock
+
+---
+
+Created by [ortegakb](https://github.com/ortegakb)
