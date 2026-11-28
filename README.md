@@ -188,4 +188,4 @@ The tests run against a WireMock stub of the ONOS REST API, including an end-to-
 
 ---
 
-Created by [ortegakb](https://github.com/ortegakb)
+Created by [ortega-kb](https://github.com/ortega-kb)
