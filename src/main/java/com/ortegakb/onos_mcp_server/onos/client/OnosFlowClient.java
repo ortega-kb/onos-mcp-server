@@ -25,7 +25,6 @@ public interface OnosFlowClient {
     @GetMapping("/application/{appId}")
     OnosFlow.Listing listByApplication(@PathVariable("appId") String appId);
 
-    // ONOS answers 201 with the new flow URL in the Location header.
     @PostMapping("/{deviceId}")
     ResponseEntity<Void> create(@PathVariable("deviceId") String deviceId,
             @RequestParam(value = "appId", required = false) String appId,

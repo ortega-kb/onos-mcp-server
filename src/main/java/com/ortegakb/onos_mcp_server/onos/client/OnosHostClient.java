@@ -13,8 +13,6 @@ public interface OnosHostClient {
     @GetMapping
     OnosHost.Listing list();
 
-    // A host ID is "MAC/VLAN": use the explicit two-segment endpoint rather than
-    // relying on an unencoded '/' inside a single path variable.
     @GetMapping("/{mac}/{vlan}")
     OnosHost get(@PathVariable("mac") String mac, @PathVariable("vlan") String vlan);
 }
