@@ -1,16 +1,31 @@
+server:
+    port: 8080
+
+feign:
+    client:
+        config:
+            default:
+            connectTimeout: 5000
+            readTimeout: 5000
+            loggerLevel: basic
+
 spring:
     application:
         name: onos-mcp-server
-        
+
     main:
-        web-application-type: none
         banner-mode: off
 
     ai:
         mcp:
             server:
+                enabled: true
                 name: onos-mcp-server
                 version: 0.0.1
+                type: SYNC
+                protocol: STREAMABLE
+                streamable-http:
+                    mcp-endpoint: /mcp
 
 logging:
     level:
@@ -22,4 +37,3 @@ onos:
         host: ${ONOS_CONTROLLER_HOST:http://localhost:8181}
         username: ${ONOS_CONTROLLER_USERNAME:onos}
         password: ${ONOS_CONTROLLER_PASSWORD:rocks}
-        

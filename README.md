@@ -8,19 +8,19 @@
 
 ---
 
-## ✨ Features
+## Features
 
-- 📱 **Application Management**: List, inspect, activate, and deactivate ONOS applications.
-- 🔌 **Device Inventory**: Detailed views of switches, routers, and other network entities.
-- 🏠 **Host Discovery**: Track end-nodes, their locations, and IP/MAC associations.
-- 🌊 **Flow Control**: Full visibility and control over network flows (list, filter by device, and add new flows).
-- 🛠️ **Seamless Integration**: Built with Spring Boot and Spring AI MCP for robust, production-ready performance.
+- **Application Management**: List, inspect, activate, and deactivate ONOS applications.
+- **Device Inventory**: Detailed views of switches, routers, and other network entities.
+- **Host Discovery**: Track end-nodes, their locations, and IP/MAC associations.
+- **Flow Control**: Full visibility and control over network flows (list, filter by device, and add new flows).
+- **Seamless Integration**: Built with Spring Boot and Spring AI MCP for robust, production-ready performance.
 
 ---
 
-## 📋 Prerequisites
+## Prerequisites
 
-- **Java 21** or higher.
+- **Java 25** or higher.
 - **Maven 3.9+** (or use the included `./mvnw`).
 - A running instance of **ONOS Controller** (v2.x or higher recommended).
 
