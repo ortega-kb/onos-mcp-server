@@ -25,7 +25,6 @@ public class FlowService {
 
     private final OnosFlowClient client;
 
-    // Picks the narrowest ONOS endpoint for the filters, so ONOS does the heavy lifting.
     public List<OnosFlow> list(String deviceId, String appId) {
         OnosFlow.Listing listing;
         if (deviceId != null) {
@@ -82,7 +81,6 @@ public class FlowService {
         }
     }
 
-    // Location: http://<onos>/onos/v1/flows/<deviceId>/<flowId>
     static String flowIdFrom(URI location) {
         if (location == null || location.getPath() == null) {
             return null;

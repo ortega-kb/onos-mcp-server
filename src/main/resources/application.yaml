@@ -1,13 +1,6 @@
 server:
-    port: 8080
-
-feign:
-    client:
-        config:
-            default:
-            connectTimeout: 5000
-            readTimeout: 5000
-            loggerLevel: basic
+    address: ${SERVER_ADDRESS:127.0.0.1}
+    port: ${SERVER_PORT:8080}
 
 spring:
     application:
@@ -15,6 +8,22 @@ spring:
 
     main:
         banner-mode: off
+
+    threads:
+        virtual:
+            enabled: true
+
+    cloud:
+        openfeign:
+            client:
+                config:
+                    default:
+                        connect-timeout: ${ONOS_CONNECT_TIMEOUT_MS:2000}
+                        read-timeout: ${ONOS_READ_TIMEOUT_MS:10000}
+                        logger-level: basic
+            httpclient:
+                max-connections: 50
+                max-connections-per-route: 20
 
     ai:
         mcp:
@@ -26,14 +35,38 @@ spring:
                 protocol: STREAMABLE
                 streamable-http:
                     mcp-endpoint: /mcp
-
-logging:
-    level:
-        root: WARN
-        "[org.springframework.cloud.openfeign]": DEBUG
+                capabilities:
+                    tool: true
+                    resource: true
+                    prompt: true
+                    completion: true
+                instructions: |
+                    Tools to inspect and operate an SDN network managed by the ONOS controller.
+                    - Start with network-summary, then drill down with list-* (filters + paging) and get-* tools.
+                    - IDs: devices look like 'of:0000000000000001'; hosts are 'MAC/VLAN' such as
+                      '00:00:00:00:00:01/None'; applications are names like 'org.onosproject.fwd'.
+                    - List tools return {total, offset, limit, hasMore, items}: prefer filters over paging.
+                    - Flow selectors/treatments use 'TYPE=value' entries (IN_PORT=1, IPV4_DST=10.0.0.2/32, OUTPUT=2);
+                      add-flow accepts the same syntax.
+                    - add-flow, delete-flow, activate-application and deactivate-application change the live
+                      network: confirm with the user first.
 
 onos:
     controller:
         host: ${ONOS_CONTROLLER_HOST:http://localhost:8181}
         username: ${ONOS_CONTROLLER_USERNAME:onos}
         password: ${ONOS_CONTROLLER_PASSWORD:rocks}
+    mcp:
+        read-only: ${MCP_READ_ONLY:false}
+        api-key: ${MCP_API_KEY:}
+        allowed-origins: ${MCP_ALLOWED_ORIGINS:}
+    cache:
+        applications-ttl: 30s
+        inventory-ttl: 10s
+
+logging:
+    level:
+        root: WARN
+        com.ortegakb.onos_mcp_server: INFO
+        # DEBUG logs every ONOS request (Feign logger-level: basic).
+        com.ortegakb.onos_mcp_server.onos.client: ${ONOS_HTTP_LOG_LEVEL:INFO}
