@@ -1,0 +1,4 @@
+{"id":"of:0000000000000001","type":"SWITCH","available":true,"ports":[
+ {"element":"of:0000000000000001","port":"local","isEnabled":false,"type":"copper","portSpeed":0,"annotations":{"portName":"s1","portMac":"9a:1b:2c:3d:4e:5f"}},
+ {"element":"of:0000000000000001","port":"1","isEnabled":true,"type":"copper","portSpeed":10000,"annotations":{"portName":"s1-eth1","portMac":"aa:bb:cc:dd:ee:01"}}
+]}

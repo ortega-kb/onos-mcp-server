@@ -1,0 +1,4 @@
+{"devices":[
+ {"id":"of:0000000000000001","type":"SWITCH","available":true,"role":"MASTER","mfr":"Nicira, Inc.","hw":"Open vSwitch","sw":"2.13.8","serial":"None","driver":"ovs","chassisId":"1","lastUpdate":"1764000000000","humanReadableLastUpdate":"connected 2h ago","annotations":{"channelId":"172.17.0.1:50000","datapathDescription":"s1","managementAddress":"172.17.0.1","protocol":"OF_14","name":"s1"}},
+ {"id":"of:0000000000000002","type":"SWITCH","available":false,"role":"NONE","mfr":"Nicira, Inc.","hw":"Open vSwitch","sw":"2.13.8","serial":"None","driver":"ovs","chassisId":"2","lastUpdate":"1764000000000","humanReadableLastUpdate":"disconnected 5m ago","annotations":{"managementAddress":"172.17.0.1","protocol":"OF_14","name":"s2"}}
+]}

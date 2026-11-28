@@ -1,0 +1,5 @@
+{"applications":[
+ {"name":"org.onosproject.fwd","id":82,"version":"2.7.0","category":"Traffic Engineering","description":"Provisions traffic between end-stations using hop-by-hop flow programming.","readme":"Long readme text","origin":"ONOS Community","url":"http://onosproject.org","featuresRepo":"mvn:org.onosproject/onos-apps-fwd/2.7.0/xml/features","state":"ACTIVE","features":["onos-apps-fwd"],"permissions":[],"requiredApps":[]},
+ {"name":"org.onosproject.openflow","id":12,"version":"2.7.0","category":"Provider","description":"Suite of the OpenFlow base providers.","readme":"x","origin":"ONOS Community","url":"http://onosproject.org","state":"ACTIVE","features":["onos-providers-openflow-app"],"permissions":[],"requiredApps":["org.onosproject.hostprovider","org.onosproject.lldpprovider"]},
+ {"name":"org.onosproject.acl","id":90,"version":"2.7.0","category":"Security","description":"ACL","readme":"x","origin":"ONOS Community","url":"http://onosproject.org","state":"INSTALLED","features":["onos-apps-acl"],"permissions":[],"requiredApps":[]}
+]}

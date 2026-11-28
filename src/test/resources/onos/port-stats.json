@@ -1,0 +1,4 @@
+{"statistics":[{"device":"of:0000000000000001","ports":[
+ {"port":1,"packetsReceived":100,"packetsSent":90,"bytesReceived":9000,"bytesSent":8000,"packetsRxDropped":0,"packetsTxDropped":0,"packetsRxErrors":0,"packetsTxErrors":0,"durationSec":3600},
+ {"port":2,"packetsReceived":50,"packetsSent":40,"bytesReceived":5000,"bytesSent":4000,"packetsRxDropped":3,"packetsTxDropped":0,"packetsRxErrors":1,"packetsTxErrors":0,"durationSec":3600}
+]}]}

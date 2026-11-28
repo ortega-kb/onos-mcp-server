@@ -1,0 +1,1 @@
+{"name":"org.onosproject.fwd","id":82,"version":"2.7.0","category":"Traffic Engineering","description":"Reactive forwarding","readme":"Long readme text","origin":"ONOS Community","url":"http://onosproject.org","state":"INSTALLED","features":["onos-apps-fwd"],"permissions":[],"requiredApps":[]}

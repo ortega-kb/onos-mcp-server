@@ -1,0 +1,1 @@
+{"intents":[{"type":"HostToHostIntent","id":"0x0","key":"0x0","appId":"org.onosproject.ifwd","resources":["00:00:00:00:00:01/None","00:00:00:00:00:02/None"],"state":"INSTALLED"}]}

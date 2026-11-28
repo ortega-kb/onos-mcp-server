@@ -51,7 +51,7 @@ public final class FlowFormatter {
                 .filter(e -> !"type".equals(e.getKey()) && !"subtype".equals(e.getKey()) && e.getValue() != null)
                 .toList();
         if (values.isEmpty()) {
-            return name;
+            return "NOACTION".equals(name) ? "DROP" : name;
         }
         if (values.size() == 1) {
             return name + "=" + values.getFirst().getValue();
