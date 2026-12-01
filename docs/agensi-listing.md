@@ -21,7 +21,7 @@ onos, sdn, openflow, mininet, networking, mcp, flow-rules, network-troubleshooti
 
 Turn your coding agent into an SDN operator for networks managed by the ONOS controller.
 
-This skill teaches your agent how to use [onos-mcp-server](https://github.com/ortega-kb/onos-mcp-server), an open-source MCP server that exposes the ONOS REST API as tools. Instead of guessing, the agent follows proven workflows:
+This skill teaches your agent how to use onos-mcp-server, an open-source MCP server that exposes the ONOS REST API as tools. Instead of guessing, the agent follows proven workflows:
 
 - **Health check**: one call for the big picture, then drill-down into unreachable switches, inactive links, failed flows and faulty ports, summarized in a clear table.
 - **"h1 can't ping h2"**: resolves both hosts, checks forwarding apps, computes the path, inspects each switch's flow table and port counters, then gives a root cause and a concrete fix.
@@ -36,6 +36,37 @@ Includes a flow-rule cheat sheet (match fields, actions, priorities, ready-made 
 
 ### Safety and network access
 The skill contains only Markdown instructions: no scripts, no network calls of its own. The agent only talks to the onos-mcp-server instance you connect. Write operations require your explicit confirmation, and running the server with `MCP_READ_ONLY=true` removes them entirely.
+
+## Compatibility note
+Requires a running ONOS controller (2.x or later) and the onos-mcp-server MCP server connected to your agent. Works with any agent that supports MCP tools.
+
+## Example session
+Real session recorded on an ONOS + Mininet lab (10 switches, 20 hosts).
+
+**User:** pc1 (10.0.40.1) can't reach db1 (10.0.30.1), why?
+
+**Agent:**
+
+**Root cause:** a manually installed DROP rule on db1's access switch. The network itself is healthy.
+
+**What I checked**
+- Topology: 10/10 switches up, 24 links ACTIVE, `org.onosproject.fwd` active.
+- Hosts: pc1 is on `of:0000000000000311/2`, db1 on `of:0000000000000201/5`.
+- Different subnets, so traffic crosses the router on `of:…0204` (gateways 10.0.40.254 and 10.0.30.254). ONOS finds 2 paths of 4 hops.
+- Ports: only small, constant startup drops (2-4 per port), no errors.
+- The rule that blocks it, on `of:0000000000000201`:
+
+| Flow ID | App | Priority | Match | Action |
+|---|---|---|---|---|
+| 49539597483120076 | org.onosproject.rest | 40000 | ETH_TYPE=0x800, IP_PROTO=1, IPV4_DST=10.0.30.1/32 | DROP (7 packets matched) |
+
+Its priority (40000) wins over the core rule (priority 5) that sends IPv4 packets to the controller, so `fwd` never sees the pings. It blocks ICMP to db1 from every host; TCP and UDP still get through.
+
+**Fix (not applied):** `delete-flow deviceId=of:0000000000000201 flowId=49539597483120076`. Should I delete it? I'll then check that the rule is gone.
+
+**User:** yes
+
+**Agent:** Deleted. `of:0000000000000201` now only has the 4 default ONOS rules (LLDP, BDDP, ARP, IPv4 to controller), so pings to db1 reach ONOS again and `fwd` can install forwarding rules. Run `pc1 ping db1` in Mininet to confirm.
 
 ## Changelog
 - **1.0.0**: first public release. Health check, connectivity diagnosis, flow audit and safe-change workflows; flow-rule reference; setup guide.
