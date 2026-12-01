@@ -14,7 +14,9 @@
 | `timeoutSec` | no | idle timeout, required when `permanent=false` |
 | `appId` | no | owning app, default is the ONOS REST app |
 
-Returns the new flow ID, to keep for `delete-flow deviceId=... flowId=...`.
+Returns the new flow ID, to keep for `delete-flow deviceId=... flowId=...`. The rule starts as `PENDING_ADD` and is normally `ADDED` within a few seconds.
+
+Rules added this way belong to `org.onosproject.rest` unless `appId` is set: `list-flows appId=org.onosproject.rest` lists every manual rule, which is the quickest way to find a forgotten DROP.
 
 ## Match criteria
 

@@ -23,7 +23,7 @@ The MCP endpoint (Streamable HTTP) is then `http://localhost:8080/mcp`.
 | Variable | Default | Purpose |
 |---|---|---|
 | `ONOS_CONTROLLER_HOST` | `http://localhost:8181` | ONOS URL |
-| `ONOS_CONTROLLER_USERNAME` / `ONOS_CONTROLLER_PASSWORD` | `onos` / `rocks` | ONOS REST credentials |
+| `ONOS_CONTROLLER_USERNAME` / `ONOS_CONTROLLER_PASSWORD` | ONOS factory defaults (`onos` / `rocks`) | ONOS REST credentials; change them outside a lab |
 | `SERVER_ADDRESS` / `SERVER_PORT` | `127.0.0.1` / `8080` | where the MCP server listens |
 | `MCP_API_KEY` | none | require `Authorization: Bearer <key>` |
 | `MCP_READ_ONLY` | `false` | `true` removes every tool that changes the network |
@@ -60,6 +60,17 @@ mininet> pingall
 ```
 
 Activate forwarding in ONOS first (`org.onosproject.fwd`, plus `org.onosproject.openflow`), otherwise `pingall` fails and no host is discovered.
+
+## Network access
+
+The skill itself makes no network call. The setup it describes involves:
+
+- the MCP client talking to onos-mcp-server (`http://localhost:8080/mcp` by default);
+- onos-mcp-server talking to the ONOS REST API (`http://localhost:8181` by default);
+- one-time downloads: `git clone` from GitHub, Maven dependencies, and `npx mcp-remote` from npm if used;
+- Mininet switches connecting to ONOS over OpenFlow (port 6653).
+
+Everything else stays between the user's own machines.
 
 ## Troubleshooting the connection
 

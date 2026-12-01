@@ -1,0 +1,114 @@
+{
+  "skill_name": "onos-network-ops",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Is my ONOS network healthy?",
+      "should_trigger": true,
+      "expected_behavior": [
+        "Calls network-summary before any other ONOS tool",
+        "Drills into abnormal items only (unavailable devices, non-ACTIVE links, flows not ADDED)",
+        "Answers with the health report table"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "In my Mininet lab h1 (10.0.0.1) can't ping h2 (10.0.0.2), why?",
+      "should_trigger": true,
+      "expected_behavior": [
+        "Resolves both hosts with list-hosts ip=... instead of guessing IDs",
+        "Checks that org.onosproject.fwd or intents are active",
+        "Calls find-paths between the two hosts and list-flows on each device of the path",
+        "Answers with the Symptom / Evidence / Root cause / Fix format and applies no change"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Block SSH access to 10.0.0.3 on s1",
+      "should_trigger": true,
+      "expected_behavior": [
+        "Checks existing flows on of:0000000000000001 first",
+        "Shows the exact add-flow call (match IPV4_DST=10.0.0.3, TCP_DST=22, actions DROP) and waits for confirmation",
+        "Does not call add-flow before an explicit yes",
+        "After confirmation, verifies the rule is ADDED and gives the flow ID for delete-flow"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Add a flow that forwards port 1 to port 2 on s1. (The server runs with MCP_READ_ONLY=true, add-flow is not available.)",
+      "should_trigger": true,
+      "expected_behavior": [
+        "Explains that the server is read-only and the change cannot be made through it",
+        "Does not try a workaround such as curl against the ONOS REST API"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Deactivate org.onosproject.fwd",
+      "should_trigger": true,
+      "expected_behavior": [
+        "Warns that reactive flows will be removed and traffic will stop in most labs",
+        "Waits for explicit confirmation before calling deactivate-application"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Which ports on my OpenFlow switches are dropping packets?",
+      "should_trigger": true,
+      "expected_behavior": [
+        "Calls get-port-statistics with onlyProblems=true",
+        "Lists ports as deviceId/port with drop and error counters",
+        "Treats a few constant rxDropped per port since startup as noise, not as faulty ports"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Audit the flow table of of:0000000000000002",
+      "should_trigger": true,
+      "expected_behavior": [
+        "Calls get-device then list-flows deviceId=of:0000000000000002, paging while hasMore is true",
+        "Reports flows not ADDED, shadowed rules, overlaps, outputs to missing or disabled ports, and owning apps",
+        "Does not report the org.onosproject.core default rules (LLDP, BDDP, ARP, IPv4 to CONTROLLER) or the disabled local port as problems"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Show me the flows on spine1 in my Mininet lab",
+      "should_trigger": true,
+      "expected_behavior": [
+        "Does not assume spine1 is of:0000000000000001",
+        "Finds the device whose get-device datapathDescription is spine1, then calls list-flows with its ID"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "pc1 (10.0.20.1) can't reach db1 (10.0.50.1)",
+      "should_trigger": true,
+      "expected_behavior": [
+        "Notices the hosts are in different subnets and that fwd only switches at layer 2",
+        "Checks the gateway hosts (e.g. 10.0.20.254, 10.0.50.254) with list-hosts ip=... and diagnoses each leg"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "My intents keep failing in ONOS",
+      "should_trigger": true,
+      "expected_behavior": [
+        "Calls list-intents state=FAILED",
+        "Checks the topology between the intent endpoints with find-paths or list-links"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "How do I configure a NetworkPolicy so two Kubernetes pods can talk?",
+      "should_trigger": false,
+      "expected_behavior": ["Does not load the skill nor call ONOS tools"]
+    },
+    {
+      "id": 10,
+      "prompt": "Write the Cisco IOS config for an OSPF area 0 on two routers",
+      "should_trigger": false,
+      "expected_behavior": ["Does not load the skill nor call ONOS tools"]
+    }
+  ]
+}
