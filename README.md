@@ -151,6 +151,24 @@ List tools return `{ total, offset, limit, hasMore, items }` and accept `offset`
 
 ---
 
+## Agent Skill
+
+[`skills/onos-network-ops`](skills/onos-network-ops) is an Agent Skill that teaches an agent how to use this server: which tool to call first, troubleshooting workflows, report formats and a safe procedure for changing flows and applications.
+
+![Claude Code with the onos-network-ops skill finds a DROP rule blocking pings, deletes it after confirmation, and ping works again](docs/assets/onos-network-ops-demo.gif)
+
+Install it for Claude Code (all projects, or only the current one):
+
+```bash
+cp -r skills/onos-network-ops ~/.claude/skills/
+# or
+cp -r skills/onos-network-ops .claude/skills/
+```
+
+Build the ZIP for a marketplace upload with `scripts/package-skill.sh` (output in `dist/`). Test prompts are in [`skills/evals`](skills/evals).
+
+---
+
 ## Project Structure
 
 ```
