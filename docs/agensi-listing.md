@@ -46,11 +46,11 @@ Screen recording of an agent using the skill, as recommended on agensi.io/sell. 
 
 ### Setup (off camera)
 1. ONOS, the Mininet lab and onos-mcp-server running; skill installed in `~/.claude/skills/`.
-2. Check the hosts: `pc1 ip -4 a`, `db1 ip -4 a` (expected 10.0.20.1 and 10.0.50.1) and that `pc1 ping -c1 db1` works.
+2. Check the hosts: `pc1 ip -4 a`, `db1 ip -4 a` (10.0.40.1 and 10.0.30.1 in this lab) and that `pc1 ping -c1 db1` works.
 3. Break the network with a manual rule on db1's edge switch:
    ```
-   add-flow deviceId=of:0000000000000401
-            match=["IPV4_DST=10.0.50.1", "IP_PROTO=ICMP"]
+   add-flow deviceId=of:0000000000000201
+            match=["IPV4_DST=10.0.30.1", "IP_PROTO=ICMP"]
             actions=["DROP"]
    ```
 4. Start the recording from a fresh Claude Code session, so the skill loads on camera.
@@ -59,7 +59,7 @@ Screen recording of an agent using the skill, as recommended on agensi.io/sell. 
 | Time | Screen |
 |---|---|
 | 0-5 s | Mininet: `pc1 ping -c2 db1` fails |
-| 5-10 s | Claude Code: "pc1 (10.0.20.1) can't reach db1 (10.0.50.1), why?" |
+| 5-10 s | Claude Code: "pc1 (10.0.40.1) can't reach db1 (10.0.30.1), why?" |
 | 10-35 s | Agent runs `list-hosts`, `find-paths`, `list-flows` and reports the DROP rule as root cause |
 | 35-45 s | Agent proposes the exact `delete-flow` and waits; you type "yes" |
 | 45-60 s | Agent deletes and verifies the rule; `pc1 ping -c2 db1` succeeds again |
